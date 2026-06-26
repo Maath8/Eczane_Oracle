@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Şifa Eczanesi - Yönetim Bilgi Sistemi</title>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js for premium analytics graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons for premium visual icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i data-lucide="activity"></i>
+                </div>
+                <span class="logo-text">Şifa Eczanesi</span>
+            </div>
+
+            <ul class="nav-links">
+                <li class="nav-item active" data-tab="dashboard">
+                    <a href="javascript:void(0)">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Gösterge Paneli</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-tab="sales">
+                    <a href="javascript:void(0)">
+                        <i data-lucide="shopping-cart"></i>
+                        <span>Hızlı Satış (POS)</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-tab="prescriptions">
+                    <a href="javascript:void(0)">
+                        <i data-lucide="file-text"></i>
+                        <span>Reçete Karşılama</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-tab="stock">
+                    <a href="javascript:void(0)">
+                        <i data-lucide="package"></i>
+                        <span>İlaç & Stok Yönetimi</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-tab="patients">
+                    <a href="javascript:void(0)">
+                        <i data-lucide="users"></i>
+                        <span>Hasta/Müşteri Takip</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar" id="current-user-avatar">
+                        <i data-lucide="user"></i>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name" id="current-user-name">Ahmet Yılmaz</span>
+                        <span class="user-role" id="current-user-role">Sistem Yöneticisi</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h1 id="page-title">Gösterge Paneli</h1>
+                    <p id="page-subtitle">Şifa Eczanesi günlük operasyonel durumu ve analizler.</p>
+                </div>
+
+                <div class="header-actions">
+                    <!-- Simulated User Switcher -->
+                    <div class="role-switcher-container">
+                        <label for="role-select">Kullanıcı Değiştir:</label>
+                        <select id="role-select" class="role-select">
+                            <option value="1">Ashraf Mady (Admin)</option>
+                            <option value="2">Muhammed Mady (Eczacı)</option>
+                            <option value="3">Muaz Nakkas (Kalfa)</option>
+                        </select>
+                    </div>
+
+                </div>
+            </header>
+
+            <!-- TAB 1: DASHBOARD VIEW -->
+            <section id="tab-dashboard" class="tab-view active">
+                <!-- KPI Dashboard Grid -->
+                <div class="kpi-grid">
+                    <div class="glass-card kpi-card">
+                        <div class="kpi-icon success">
+                            <i data-lucide="credit-card"></i>
+                        </div>
+                        <div class="kpi-data">
+                            <span class="kpi-value" id="kpi-sales-total">₺0.00</span>
+                            <span class="kpi-label">Günlük Toplam Ciro</span>
+                        </div>
+                    </div>
+                    <div class="glass-card kpi-card">
+                        <div class="kpi-icon warning">
+                            <i data-lucide="clipboard-list"></i>
+                        </div>
+                        <div class="kpi-data">
+                            <span class="kpi-value" id="kpi-pending-prescriptions">0</span>
+                            <span class="kpi-label">Bekleyen Reçeteler</span>
+                        </div>
+                    </div>
+                    <div class="glass-card kpi-card">
+                        <div class="kpi-icon danger">
+                            <i data-lucide="alert-triangle"></i>
+                        </div>
+                        <div class="kpi-data">
+                            <span class="kpi-value" id="kpi-low-stock">0</span>
+                            <span class="kpi-label">Kritik Stok Uyarısı</span>
+                        </div>
+                    </div>
+                    <div class="glass-card kpi-card">
+                        <div class="kpi-icon info">
+                            <i data-lucide="calendar"></i>
+                        </div>
+                        <div class="kpi-data">
+                            <span class="kpi-value" id="kpi-expiring-soon">0</span>
+                            <span class="kpi-label">SKT Yaklaşan İlaçlar</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Graphs and Warnings Grid -->
+                <div class="dashboard-grid">
+                    <!-- Sales Analytics -->
+                    <div class="glass-card">
+                        <h2
+                            style="font-size: 1.15rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="trending-up" style="color: var(--primary);"></i> Ciro Analiz Grafiği
+                        </h2>
+                        <div class="chart-container">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- To-Do List / Notes -->
+                    <div class="glass-card">
+                        <h2 style="font-size: 1.15rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i data-lucide="clipboard-list" style="color: var(--accent);"></i> Eczane İçi Notlar
+                            </div>
+                        </h2>
+                        
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                            <input type="text" id="new-note-input" class="form-input" placeholder="Yeni bir not veya görev yazın..." style="flex: 1;" maxlength="500">
+                            <button id="add-note-btn" class="btn btn-primary" style="padding: 0.5rem 1rem;">
+                                <i data-lucide="plus"></i> Ekle
+                            </button>
+                        </div>
+
+                        <div class="notes-list" id="dashboard-notes" style="max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem;">
+                            <!-- JS populated notes -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: HIZLI SATIS TERMINALI (POS) -->
+            <section id="tab-sales" class="tab-view">
+                <div class="terminal-grid">
+                    <!-- Left: Search and Products -->
+                    <div class="glass-card">
+                        <div class="search-bar">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="sales-search-input" class="form-input"
+                                placeholder="Barkod veya ilaç ismi okutun/yazın...">
+                        </div>
+
+                        <div class="table-container" style="max-height: 480px; overflow-y: auto;">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>İlaç / Ürün</th>
+                                        <th>Barkod</th>
+                                        <th>Kategori</th>
+                                        <th>Stok</th>
+                                        <th>Fiyat</th>
+                                        <th>İşlem</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sales-products-tbody">
+                                    <!-- JS loaded products -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Right: Basket and Totals -->
+                    <div class="glass-card">
+                        <h2
+                            style="font-size: 1.15rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="shopping-bag" style="color: var(--primary);"></i> Satış Sepeti
+                        </h2>
+
+                        <div id="cart-items-container" style="min-height: 250px; max-height: 320px; overflow-y: auto;">
+                            <!-- Empty Basket State -->
+                            <div class="text-muted" id="cart-empty-msg" style="text-align: center; padding: 4rem 1rem;">
+                                <i data-lucide="shopping-cart"
+                                    style="font-size: 2.5rem; margin-bottom: 1rem; stroke-width: 1.5px;"></i>
+                                <p>Sepetiniz boş. Satış yapmak için sol panelden ilaç ekleyin.</p>
+                            </div>
+                        </div>
+
+                        <!-- Basket Totals -->
+                        <div class="cart-totals">
+                            <!-- Optional prescription link -->
+                            <div class="form-group" style="margin-bottom: 0.5rem;">
+                                <label for="cart-prescription-id">İlişkili Reçete No (Opsiyonel):</label>
+                                <input type="text" id="cart-prescription-id" class="form-input"
+                                    style="padding-left: 1rem;" placeholder="örn. PROTOKOL-99">
+                            </div>
+
+                            <div class="total-row">
+                                <span class="text-secondary">Ara Toplam:</span>
+                                <span id="cart-subtotal">₺0.00</span>
+                            </div>
+                            <div class="total-row">
+                                <span class="text-secondary">Kampanya / İndirim (%):</span>
+                                <input type="number" id="cart-discount" class="form-input"
+                                    style="width: 70px; padding: 0.25rem 0.5rem; text-align: center; padding-left: 0.5rem;"
+                                    min="0" max="100" value="0">
+                            </div>
+                            <div class="total-row">
+                                <span class="text-secondary">Ödeme Yöntemi:</span>
+                                <select id="cart-payment-method" class="form-input"
+                                    style="padding: 0.25rem 0.5rem; width: 140px; padding-left: 0.5rem;">
+                                    <option value="1">Nakit</option>
+                                    <option value="2">Kredi Kartı</option>
+                                    <option value="3">Banka Transferi</option>
+                                </select>
+                            </div>
+                            <div class="total-row grand">
+                                <span>Toplam Ödenecek:</span>
+                                <span id="cart-total">₺0.00</span>
+                            </div>
+                            <button class="btn btn-primary" id="checkout-btn"
+                                style="width: 100%; margin-top: 1rem; justify-content: center;">
+                                <i data-lucide="check-circle"></i> Satışı Onayla & Fiş Bastır
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: RECETE KARSILAMA -->
+            <section id="tab-prescriptions" class="tab-view">
+                <div class="glass-card" style="margin-bottom: 2rem;">
+                    <h2
+                        style="font-size: 1.15rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i data-lucide="shield-check" style="color: var(--primary);"></i> E-Reçete Sorgulama Paneli
+                    </h2>
+
+                    <div style="display: flex; gap: 1rem;">
+                        <div class="search-bar" style="flex: 1; margin-bottom: 0;">
+                            <i data-lucide="key-round"></i>
+                            <input type="text" id="prescription-search-input" class="form-input"
+                                placeholder="Hastanın TC Kimlik No veya Reçete Protokol No girin (örn. 12345678901, REC-901)...">
+                        </div>
+                        <button class="btn btn-primary" id="search-prescription-btn">
+                            <i data-lucide="search"></i> Sorgula
+                        </button>
+                    </div>
+
+                    <!-- Prescription details container -->
+                    <div id="prescription-result-container" style="display: none;">
+                        <!-- Decides dynamically inside JS -->
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <h2 style="font-size: 1.15rem; margin-bottom: 1rem;">Sistemde Kayıtlı Reçeteler</h2>
+                    <div class="table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Reçete No</th>
+                                    <th>Hasta / TC Kimlik No</th>
+                                    <th>Yazan Doktor</th>
+                                    <th>Teşhis / ICD Kodu</th>
+                                    <th>Oluşturma Tarihi</th>
+                                    <th>Durum</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="prescriptions-list-tbody">
+                                <!-- JS loaded prescriptions list -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: ILAC & STOK YONETIMI -->
+            <section id="tab-stock" class="tab-view">
+                <div class="glass-card">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h2 style="font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="layers" style="color: var(--primary);"></i> Depo Stok Envanteri
+                        </h2>
+                        <button class="btn btn-primary" id="add-product-btn-modal">
+                            <i data-lucide="plus"></i> Yeni İlaç/Ürün Ekle
+                        </button>
+                    </div>
+
+                    <div class="search-bar">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="stock-search-input" class="form-input"
+                            placeholder="İlaç adı, kategori, marka veya barkoda göre envanterde filtrele...">
+                    </div>
+
+                    <div class="table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Ürün ID</th>
+                                    <th>İlaç / Ürün Adı</th>
+                                    <th>Barkod</th>
+                                    <th>Kategori</th>
+                                    <th>Marka</th>
+                                    <th>Raf Konumu</th>
+                                    <th>Stok Miktarı</th>
+                                    <th>Fiyat</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stock-products-tbody">
+                                <!-- JS loaded stock products -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: HASTA/MUSTERI TAKIP -->
+            <section id="tab-patients" class="tab-view">
+                <div class="glass-card" style="margin-bottom: 2rem;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h2 style="font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="user-plus" style="color: var(--primary);"></i> Yeni Hasta Kaydı
+                        </h2>
+                    </div>
+
+                    <form id="new-patient-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="p-firstname">Adı:</label>
+                                <input type="text" id="p-firstname" required placeholder="örn. Ahmet">
+                            </div>
+                            <div class="form-group">
+                                <label for="p-lastname">Soyadı:</label>
+                                <input type="text" id="p-lastname" required placeholder="örn. Aslan">
+                            </div>
+                            <div class="form-group">
+                                <label for="p-tc">TC Kimlik No:</label>
+                                <input type="text" id="p-tc" required maxlength="11"
+                                    placeholder="11 Haneli TC Kimlik No">
+                            </div>
+                            <div class="form-group">
+                                <label for="p-dob">Doğum Tarihi:</label>
+                                <input type="date" id="p-dob">
+                            </div>
+                            <div class="form-group">
+                                <label for="p-gender">Cinsiyet:</label>
+                                <select id="p-gender">
+                                    <option value="Erkek">Erkek</option>
+                                    <option value="Kadın">Kadın</option>
+                                    <option value="Belirtilmemiş">Belirtilmemiş</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="p-address">Adres Satırı:</label>
+                                <input type="text" id="p-address" placeholder="Sokak, Mahalle, No...">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">
+                            <i data-lucide="save"></i> Hastayı Kaydet
+                        </button>
+                    </form>
+                </div>
+
+                <div class="glass-card">
+                    <h2 style="font-size: 1.15rem; margin-bottom: 1.5rem;">Hasta Geçmişi & Veritabanı Kayıtları</h2>
+                    <div class="table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Hasta Adı Soyadı</th>
+                                    <th>TC Kimlik No</th>
+                                    <th>Kayıt Tarihi</th>
+                                    <th>Doğum Tarihi</th>
+                                    <th>Cinsiyet</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patients-list-tbody">
+                                <!-- JS loaded patients list -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL: ADD PRODUCT -->
+    <div class="modal-overlay" id="add-product-modal">
+        <div class="glass-card modal-box">
+            <div class="modal-header">
+                <h2>Yeni İlaç/Ürün Ekle</h2>
+                <button class="qty-btn" id="close-add-product-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-product-form">
+                    <div class="form-group">
+                        <label for="prod-name">İlaç/Ürün Adı:</label>
+                        <input type="text" id="prod-name" required placeholder="örn. Majezik 100mg">
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="prod-barcode">Barkod:</label>
+                            <input type="text" id="prod-barcode" required placeholder="örn. 869951401234">
+                        </div>
+                        <div class="form-group">
+                            <label for="prod-price">Birim Satış Fiyatı (₺):</label>
+                            <input type="number" id="prod-price" required step="0.01" min="0" placeholder="0.00">
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="prod-category">Kategori:</label>
+                            <select id="prod-category">
+                                <option value="1">Ağrı Kesici & Ateş Düşürücü</option>
+                                <option value="2">Antibiyotik</option>
+                                <option value="3">Vitamin & Ek Besin</option>
+                                <option value="4">Dermokozmetik</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="prod-brand">Marka:</label>
+                            <select id="prod-brand">
+                                <option value="1">Bayer</option>
+                                <option value="2">Abdi İbrahim</option>
+                                <option value="3">Pfizer</option>
+                                <option value="4">La Roche-Posay</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="prod-shelf">Raf Kodu:</label>
+                            <input type="text" id="prod-shelf" placeholder="örn. D-A3">
+                        </div>
+                        <div class="form-group">
+                            <label for="prod-qty">Başlangıç Stok Miktarı:</label>
+                            <input type="number" id="prod-qty" min="0" value="50">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="prod-desc">Açıklama / Lot Bilgisi:</label>
+                        <textarea id="prod-desc" rows="2"
+                            placeholder="İlaç detayları ve kullanım endikasyonları..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-add-product">İptal</button>
+                <button type="submit" form="add-product-form" class="btn btn-primary">Ürünü Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: EDIT STOCK -->
+    <div class="modal-overlay" id="edit-stock-modal">
+        <div class="glass-card modal-box">
+            <div class="modal-header">
+                <h2>Stok ve Fiyat Düzenle</h2>
+                <button class="qty-btn" id="close-edit-stock-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-stock-form">
+                    <input type="hidden" id="edit-prod-id">
+                    <div class="form-group">
+                        <label>İlaç/Ürün Adı:</label>
+                        <input type="text" id="edit-prod-name" readonly
+                            style="background: rgba(255, 255, 255, 0.05); color: var(--text-secondary);">
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="edit-prod-price">Birim Fiyatı (₺):</label>
+                            <input type="number" id="edit-prod-price" required step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-prod-qty">Mevcut Stok Miktarı:</label>
+                            <input type="number" id="edit-prod-qty" required min="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-prod-shelf">Raf Kodu:</label>
+                        <input type="text" id="edit-prod-shelf">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-edit-stock">İptal</button>
+                <button type="submit" form="edit-stock-form" class="btn btn-primary">Değişiklikleri Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: VIEW PATIENT HISTORY -->
+    <div class="modal-overlay" id="patient-history-modal">
+        <div class="glass-card modal-box" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2>Hasta Reçete & İlaç Geçmişi</h2>
+                <button class="qty-btn" id="close-patient-history-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="patient-history-modal-body">
+                <!-- JS populated patient details and prescription history -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="close-history-btn">Kapat</button>
+            </div>
+        </div>
+
+        <!-- MODAL: ADD PRESCRIPTION -->
+        <div class="modal-overlay" id="add-prescription-modal">
+            <div class="glass-card modal-box" style="max-width: 600px;">
+                <div class="modal-header">
+                    <h2>Yeni Reçete Ekle</h2>
+                    <button class="qty-btn" id="close-add-prescription-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="add-prescription-form">
+                        <input type="hidden" id="new-presc-tc">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="new-presc-doctor">Doktor:</label>
+                                <select id="new-presc-doctor" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="new-presc-diagnosis">Teşhis:</label>
+                                <select id="new-presc-diagnosis" required></select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-presc-protocol">Protokol No (Opsiyonel):</label>
+                            <input type="text" id="new-presc-protocol" placeholder="örn. REC-2026-999">
+                        </div>
+                        <div class="form-group">
+                            <label>İlaçlar:</label>
+                            <div style="display:flex; gap:0.5rem; margin-bottom: 0.5rem;">
+                                <select id="new-presc-product" class="form-input" style="flex:1;"></select>
+                                <button type="button" class="btn btn-secondary" id="add-presc-item-btn"><i
+                                        data-lucide="plus"></i> Ekle</button>
+                            </div>
+                            <ul id="new-presc-items-list"
+                                style="list-style: none; padding: 0; max-height: 150px; overflow-y: auto;">
+                                <li class="text-muted" style="font-size: 0.85rem;" id="new-presc-empty-msg">Henüz ilaç
+                                    eklenmedi.</li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="cancel-add-prescription">İptal</button>
+                    <button type="submit" form="add-prescription-form" class="btn btn-primary">Reçeteyi Kaydet</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Script File -->
+        <script src="app.js"></script>
+</body>
+
+</html>

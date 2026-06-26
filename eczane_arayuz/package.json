@@ -1,0 +1,11 @@
+{
+  "name": "eczane-arayuz",
+  "version": "1.0.0",
+  "description": "Şifa Eczanesi Yönetim Sistemi Arayüzü",
+  "scripts": {
+    "dev": "vite --open"
+  },
+  "devDependencies": {
+    "vite": "^5.2.0"
+  }
+}
